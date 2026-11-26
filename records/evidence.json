@@ -1,0 +1,27 @@
+[
+  {
+    "id": "proof-3",
+    "version": "r2",
+    "test_scope": [
+      "render",
+      "print"
+    ],
+    "artifact_check": false
+  },
+  {
+    "id": "live-a",
+    "site": "one",
+    "routes": {
+      "render": "r2",
+      "print": "r1"
+    }
+  },
+  {
+    "id": "release-b",
+    "site": "two",
+    "routes": {
+      "print": "r2"
+    },
+    "receipt": "staged"
+  }
+]

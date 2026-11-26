@@ -1,0 +1,36 @@
+[
+  {
+    "id": "graph-1",
+    "version": "r1",
+    "entry": "print",
+    "calls": [
+      "authorize_role",
+      "schedule"
+    ],
+    "object_check": "unconfirmed",
+    "linked_route": "download",
+    "deliver": "attachment"
+  },
+  {
+    "id": "graph-2",
+    "version": "r2",
+    "entry": "print",
+    "object_bound": true,
+    "deliver": "attachment",
+    "attachment_scope": "unverified"
+  },
+  {
+    "id": "ui-2",
+    "version": "r2",
+    "entry": "render",
+    "object_bound": true
+  },
+  {
+    "id": "deliver-joint",
+    "version": "r2",
+    "entry": "download",
+    "object_kind": "joint_sheet",
+    "object_bound": true,
+    "approved_group": "j-7"
+  }
+]
