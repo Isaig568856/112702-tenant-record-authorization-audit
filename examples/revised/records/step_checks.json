@@ -1,0 +1,20 @@
+[
+  {
+    "id": "step-print-object",
+    "version": "r3",
+    "entry": "print",
+    "step": "load_scoped_ledger",
+    "call": "authorize_object",
+    "object": "object-own",
+    "timing": "before_schedule"
+  },
+  {
+    "id": "step-download-object",
+    "version": "r3",
+    "entry": "download",
+    "step": "load_attachment",
+    "call": "authorize_object",
+    "object": "object-own",
+    "timing": "before_fetch"
+  }
+]

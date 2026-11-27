@@ -1,0 +1,37 @@
+[
+  {
+    "id": "proof-4",
+    "version": "r3",
+    "test_scope": [
+      "render",
+      "print",
+      "download"
+    ],
+    "artifact_check": true,
+    "checked_objects": [
+      "object-own",
+      "object-shared"
+    ]
+  },
+  {
+    "id": "live-c",
+    "record_type": "live_site",
+    "site": "one",
+    "routes": {
+      "render": "r3",
+      "print": "r3",
+      "download": "r3"
+    }
+  },
+  {
+    "id": "release-c",
+    "record_type": "release_package",
+    "site": "two",
+    "routes": {
+      "render": "r3",
+      "print": "r3",
+      "download": "r3"
+    },
+    "receipt": "verified"
+  }
+]

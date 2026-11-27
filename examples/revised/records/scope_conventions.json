@@ -1,0 +1,20 @@
+[
+  {
+    "id": "scope-ledger-member-org",
+    "object": "object-own",
+    "object_kind": "ledger",
+    "boundary": "member_org",
+    "caller_field": "org_id",
+    "record_field": "owner_org",
+    "rule": "caller.org_id == record.owner_org"
+  },
+  {
+    "id": "scope-joint-approved-project",
+    "object": "object-shared",
+    "object_kind": "joint_sheet",
+    "boundary": "approved_project",
+    "caller_field": "project_memberships",
+    "record_field": "project_id",
+    "rule": "record.project_id in caller.approved_projects"
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "graph-3",
+    "version": "r3",
+    "entry": "print",
+    "object_ref": "object-own",
+    "object_bound": true,
+    "bound_before_task": true,
+    "calls": [
+      "authorize_role",
+      "authorize_object",
+      "load_scoped_ledger",
+      "schedule_print"
+    ],
+    "linked_route": "download",
+    "deliver": "attachment",
+    "scope_from_origin": true,
+    "attachment_scope": "origin"
+  },
+  {
+    "id": "ui-3",
+    "version": "r3",
+    "entry": "render",
+    "object_ref": "object-own",
+    "object_bound": true
+  },
+  {
+    "id": "deliver-own-r3",
+    "version": "r3",
+    "entry": "download",
+    "object_ref": "object-own",
+    "object_bound": true,
+    "scope_from_origin": true
+  },
+  {
+    "id": "deliver-joint-r3",
+    "version": "r3",
+    "entry": "download",
+    "object_ref": "object-shared",
+    "object_kind": "joint_sheet",
+    "object_bound": true,
+    "approved_group": "j-7"
+  }
+]

@@ -1,0 +1,27 @@
+[
+  {
+    "id": "role-member",
+    "role": "coop_member",
+    "entries": [
+      "render",
+      "print",
+      "download"
+    ],
+    "object_scopes": {
+      "ledger": "member_org",
+      "joint_sheet": "approved_project"
+    }
+  },
+  {
+    "id": "role-clerk",
+    "role": "clerk",
+    "entries": [
+      "render",
+      "print",
+      "download"
+    ],
+    "object_scopes": {
+      "ledger": "member_org"
+    }
+  }
+]

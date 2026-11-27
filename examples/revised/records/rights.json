@@ -1,0 +1,16 @@
+[
+  {
+    "id": "object-own",
+    "kind": "ledger",
+    "boundary": "member_org",
+    "exceptions": []
+  },
+  {
+    "id": "object-shared",
+    "kind": "joint_sheet",
+    "boundary": "approved_project",
+    "approved_groups": [
+      "j-7"
+    ]
+  }
+]

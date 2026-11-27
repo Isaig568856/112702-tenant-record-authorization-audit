@@ -1,0 +1,966 @@
+{
+  "tool": "audit.py",
+  "schema": "ledger-object-audit/v1",
+  "input_inventory": [
+    {
+      "source": "evidence",
+      "kind": "evidence",
+      "count": 3,
+      "ids": [
+        "proof-3",
+        "live-a",
+        "release-b"
+      ]
+    },
+    {
+      "source": "graph",
+      "kind": "graph",
+      "count": 4,
+      "ids": [
+        "graph-1",
+        "graph-2",
+        "ui-2",
+        "deliver-joint"
+      ]
+    },
+    {
+      "source": "rights",
+      "kind": "rights",
+      "count": 2,
+      "ids": [
+        "object-own",
+        "object-shared"
+      ]
+    }
+  ],
+  "conventions": {
+    "roles": {
+      "provided": false,
+      "count": 0,
+      "roles": [],
+      "note_zh": "未提供登录角色来源：无法核对角色→入口授权，仅有 authorize_role 调用事实。"
+    },
+    "scope_conventions": {
+      "provided": false,
+      "count": 0,
+      "note_zh": "未提供组织与记录所属区域约定：member_org/区域 boundary 只能按 rights 声明核对。"
+    },
+    "step_checks": {
+      "provided": false,
+      "count": 0,
+      "note_zh": "未提供各读取环节核对对象的 step_checks：无法消除打印路径的对象未知项。"
+    }
+  },
+  "authorization_objects": [
+    {
+      "object_ref": "object-own",
+      "kind": "ledger",
+      "boundary": "member_org",
+      "approved_groups": [],
+      "exceptions": []
+    },
+    {
+      "object_ref": "object-shared",
+      "kind": "joint_sheet",
+      "boundary": "approved_project",
+      "approved_groups": [
+        "j-7"
+      ],
+      "exceptions": []
+    }
+  ],
+  "summary": {
+    "paths_total": 4,
+    "confirmed_gaps": 1,
+    "unknown_paths": 1,
+    "evidence_only_gaps": 1,
+    "merged_gaps_total": 3,
+    "unknown_scope_items": 4,
+    "shared_accounts_usable": 1,
+    "fixes_evidence_incomplete": 1,
+    "release_records_total": 2,
+    "release_packages_incomplete": 1,
+    "live_sites_exposing_gap": 1,
+    "release_records_not_complete": 2
+  },
+  "merged_gaps": [
+    {
+      "gap_id": "G1",
+      "gap_type": "authorization",
+      "path_key": "print@r1",
+      "entry": "print",
+      "version": "r1",
+      "severity": "high",
+      "authorization_verdict": "gap",
+      "evidence_verdict": "missing",
+      "deployed": true,
+      "object_ref": null,
+      "object_kind": "unknown",
+      "missing_controls": [
+        {
+          "code": "task_before_object_binding",
+          "message_zh": "任务调用 ['schedule'] 之前只有角色/其他调用；调用顺序：authorize_role → schedule。角色核对不能替代对象授权。"
+        },
+        {
+          "code": "deployed_gap_revision",
+          "message_zh": "live-a（site=one）的 routes 将 print 指向 r1，缺口因此暴露在真实读取路径上，而不只是代码摘要。"
+        }
+      ],
+      "unknown_scopes": [
+        {
+          "code": "object_check_unconfirmed",
+          "message_zh": "object_check='unconfirmed'，实际核对的对象与数据范围不能从静态摘要确认，按未知范围登记。"
+        },
+        {
+          "code": "read_step_object_unmapped",
+          "message_zh": "摘要未给出授权对象/类别；无法判定 boundary（member_org / approved_project / 区域）是否覆盖，按未知对象范围登记，并需补对象边界。"
+        },
+        {
+          "code": "artifact_origin_dependency_unknown",
+          "message_zh": "存在下载/附件交付，但没有 scope_from_origin 或等价的范围链摘要；不能用页面回归通过代替，按未知范围登记。"
+        }
+      ],
+      "missing_evidence": [
+        {
+          "code": "entry_proof_absent",
+          "message_zh": "evidence 来源中没有覆盖 print@r1 的测试证明；页面回归不能替代本路径证据。"
+        },
+        {
+          "code": "artifact_proof_absent",
+          "message_zh": "没有版本 r1 的测试证明覆盖成品访问；下载成品是否沿用原范围无测试证据。"
+        }
+      ],
+      "merged_refs": [
+        "graph-1",
+        "deliver-joint",
+        "live-a"
+      ],
+      "actions_zh": [
+        "在 schedule/入队之前增加对象级授权，并以 step_checks 固定“读取环节→授权对象→timing=before_schedule”。",
+        "由维护组指明该读取环节核对的 rights 对象与 boundary（member_org / approved_project / 区域约定）。",
+        "对动态分支补静态调用摘要或测试，确认任务实际携带的对象/区域范围；不能确认前按未知范围处置。",
+        "让下载/附件读取复用打印入口的原始对象范围（scope_from_origin），并补成品对象授权测试。",
+        "补 artifact/download 授权测试证明（artifact_check=true 或 test_scope 含 download）。",
+        "现网仍在路由旧版本，需重新发布并切换 routes 后再关闭缺口。"
+      ],
+      "chain": [
+        {
+          "node": "graph-1",
+          "step": "authorize_role",
+          "kind": "role",
+          "label": "角色核对"
+        },
+        {
+          "node": "graph-1",
+          "step": "schedule",
+          "kind": "task",
+          "label": "后台任务"
+        },
+        {
+          "node": "graph-1",
+          "step": "route:download",
+          "kind": "route",
+          "label": "转成品路由 download"
+        },
+        {
+          "node": "graph-1",
+          "step": "deliver:attachment",
+          "kind": "deliver",
+          "label": "交付 attachment"
+        }
+      ]
+    },
+    {
+      "gap_id": "G2",
+      "gap_type": "authorization",
+      "path_key": "print@r2",
+      "entry": "print",
+      "version": "r2",
+      "severity": "medium",
+      "authorization_verdict": "unknown",
+      "evidence_verdict": "missing",
+      "deployed": false,
+      "object_ref": null,
+      "object_kind": "unknown",
+      "missing_controls": [],
+      "unknown_scopes": [
+        {
+          "code": "artifact_scope_unverified",
+          "message_zh": "attachment_scope/artifact_scope='unverified'，不能确认成品授权范围，按未知范围登记。"
+        }
+      ],
+      "missing_evidence": [
+        {
+          "code": "artifact_proof_missing",
+          "message_zh": "同版证明 ['proof-3'] 的 artifact_check 均非 true（{'proof-3': False}），且未列 download/artifact 范围；不能为成品访问授权提供证据。"
+        }
+      ],
+      "merged_refs": [
+        "graph-2",
+        "proof-3",
+        "release-b"
+      ],
+      "actions_zh": [
+        "由维护组指明该读取环节核对的 rights 对象与 boundary（member_org / approved_project / 区域约定）。",
+        "让下载/附件读取复用打印入口的原始对象范围（scope_from_origin），并补成品对象授权测试。",
+        "补 artifact/download 授权测试证明（artifact_check=true 或 test_scope 含 download）。"
+      ],
+      "chain": [
+        {
+          "node": "graph-2",
+          "step": "object_bound",
+          "kind": "object",
+          "label": "已绑定对象"
+        },
+        {
+          "node": "graph-2",
+          "step": "deliver:attachment",
+          "kind": "deliver",
+          "label": "交付 attachment"
+        }
+      ]
+    },
+    {
+      "gap_id": "G3",
+      "gap_type": "evidence_only",
+      "path_key": "download@r2",
+      "entry": "download",
+      "version": "r2",
+      "severity": "medium",
+      "authorization_verdict": "covered",
+      "evidence_verdict": "missing",
+      "deployed": false,
+      "object_ref": "object-shared",
+      "object_kind": "joint_sheet",
+      "missing_controls": [],
+      "unknown_scopes": [],
+      "missing_evidence": [
+        {
+          "code": "entry_proof_absent",
+          "message_zh": "evidence 来源中没有覆盖 download@r2 的测试证明；页面回归不能替代本路径证据。"
+        },
+        {
+          "code": "artifact_proof_missing",
+          "message_zh": "同版证明 ['proof-3'] 的 artifact_check 均非 true（{'proof-3': False}），且未列 download/artifact 范围；不能为成品访问授权提供证据。"
+        }
+      ],
+      "merged_refs": [
+        "deliver-joint",
+        "object-shared",
+        "proof-3"
+      ],
+      "actions_zh": [
+        "补 artifact/download 授权测试证明（artifact_check=true 或 test_scope 含 download）。",
+        "保留已批准共享组（见 shared_accounts），修复边界时采用范围收窄而非整体封禁联合账目。"
+      ],
+      "chain": [
+        {
+          "node": "deliver-joint",
+          "step": "object_bound",
+          "kind": "object",
+          "label": "已绑定对象"
+        }
+      ]
+    }
+  ],
+  "unknown_scopes": [
+    {
+      "path_key": "print@r1",
+      "code": "object_check_unconfirmed",
+      "scope_zh": "object_check='unconfirmed'，实际核对的对象与数据范围不能从静态摘要确认，按未知范围登记。",
+      "refs": [
+        "graph-1"
+      ],
+      "field": "object_check",
+      "raw": "unconfirmed"
+    },
+    {
+      "path_key": "print@r1",
+      "code": "read_step_object_unmapped",
+      "scope_zh": "摘要未给出授权对象/类别；无法判定 boundary（member_org / approved_project / 区域）是否覆盖，按未知对象范围登记，并需补对象边界。",
+      "refs": [
+        "graph-1"
+      ],
+      "field": null,
+      "raw": null
+    },
+    {
+      "path_key": "print@r1",
+      "code": "artifact_origin_dependency_unknown",
+      "scope_zh": "存在下载/附件交付，但没有 scope_from_origin 或等价的范围链摘要；不能用页面回归通过代替，按未知范围登记。",
+      "refs": [
+        "graph-1"
+      ],
+      "field": null,
+      "raw": null
+    },
+    {
+      "path_key": "print@r2",
+      "code": "artifact_scope_unverified",
+      "scope_zh": "attachment_scope/artifact_scope='unverified'，不能确认成品授权范围，按未知范围登记。",
+      "refs": [
+        "graph-2"
+      ],
+      "field": "attachment_scope",
+      "raw": "unverified"
+    }
+  ],
+  "boundary_needs": [
+    {
+      "object_kind": "unknown",
+      "path_keys": [
+        "print@r1",
+        "print@r2"
+      ],
+      "entries": [
+        "print"
+      ],
+      "needs_zh": [
+        "[措施] 在 schedule/入队之前增加对象级授权，并以 step_checks 固定“读取环节→授权对象→timing=before_schedule”。",
+        "[措施] 对动态分支补静态调用摘要或测试，确认任务实际携带的对象/区域范围；不能确认前按未知范围处置。",
+        "[措施] 现网仍在路由旧版本，需重新发布并切换 routes 后再关闭缺口。",
+        "[措施] 由维护组指明该读取环节核对的 rights 对象与 boundary（member_org / approved_project / 区域约定）。",
+        "[措施] 补 artifact/download 授权测试证明（artifact_check=true 或 test_scope 含 download）。",
+        "[措施] 让下载/附件读取复用打印入口的原始对象范围（scope_from_origin），并补成品对象授权测试。",
+        "[未知范围] attachment_scope/artifact_scope='unverified'，不能确认成品授权范围，按未知范围登记。",
+        "[未知范围] object_check='unconfirmed'，实际核对的对象与数据范围不能从静态摘要确认，按未知范围登记。",
+        "[未知范围] 存在下载/附件交付，但没有 scope_from_origin 或等价的范围链摘要；不能用页面回归通过代替，按未知范围登记。",
+        "[未知范围] 摘要未给出授权对象/类别；无法判定 boundary（member_org / approved_project / 区域）是否覆盖，按未知对象范围登记，并需补对象边界。",
+        "[缺口] live-a（site=one）的 routes 将 print 指向 r1，缺口因此暴露在真实读取路径上，而不只是代码摘要。",
+        "[缺口] 任务调用 ['schedule'] 之前只有角色/其他调用；调用顺序：authorize_role → schedule。角色核对不能替代对象授权。"
+      ],
+      "example_refs": [
+        "graph-1",
+        "deliver-joint",
+        "live-a",
+        "graph-2",
+        "proof-3",
+        "release-b"
+      ],
+      "note_zh": "摘要未注明打印读取的对象类别，不能推定成 ledger；需维护组用 step_checks/scope 约定确认。"
+    }
+  ],
+  "shared_accounts": [
+    {
+      "object_ref": "object-shared",
+      "object_kind": "joint_sheet",
+      "approved_groups": [
+        "j-7"
+      ],
+      "path_key": "download@r2",
+      "entry": "download",
+      "version": "r2",
+      "authorization_status": "approved_usable",
+      "evidence_verdict": "missing",
+      "preserve_zh": "已批准共享范围继续可用；补打印/成品边界时保留该联合账目。",
+      "evidence_note_zh": "授权范围已核实，但成品授权测试证据仍缺，需补证据而非拦账。",
+      "refs": [
+        "deliver-joint",
+        "object-shared"
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "fix_id": "fix-print-r2",
+      "entry": "print",
+      "revised_path": "print@r2",
+      "previous_path": "print@r1",
+      "binding_change_zh": "新版本已补对象绑定",
+      "valid_proofs": [
+        "测试证明 proof-3 的版本与 print@r2 一致。"
+      ],
+      "missing_evidence": [
+        {
+          "code": "artifact_proof_missing",
+          "message_zh": "同版证明 ['proof-3'] 的 artifact_check 均非 true（{'proof-3': False}），且未列 download/artifact 范围；不能为成品访问授权提供证据。"
+        }
+      ],
+      "unconfirmed_scopes": [
+        {
+          "code": "artifact_scope_unverified",
+          "message_zh": "attachment_scope/artifact_scope='unverified'，不能确认成品授权范围，按未知范围登记。"
+        }
+      ],
+      "release_issues": [
+        {
+          "code": "release_artifact_access_absent",
+          "status": "missing",
+          "message_zh": "实际发布包路由清单缺少 download/成品访问入口（期望 ['download']）；无法证明打印成品下载被编入同一发布包。"
+        },
+        {
+          "code": "release_receipt_pending",
+          "status": "unknown",
+          "message_zh": "回执状态 'staged' 仅为暂存/待处理，不是核验完成证据"
+        }
+      ],
+      "new_revision_in_records": [
+        "release-b"
+      ],
+      "old_revision_still_live": [
+        {
+          "message_zh": "live-a（site=one）的 routes 将 print 指向 r1，缺口因此暴露在真实读取路径上，而不只是代码摘要。",
+          "refs": [
+            "live-a"
+          ]
+        }
+      ],
+      "status": "evidence_incomplete",
+      "answer_zh": "print 的 r2 修订已补任务对象绑定，但成品授权/发布齐备性仍缺证据，不能凭页面回归通过关单。"
+    }
+  ],
+  "evidence_review": [
+    {
+      "proof_id": "proof-3",
+      "source": "evidence",
+      "version": "r2",
+      "test_scope": [
+        "render",
+        "print"
+      ],
+      "artifact_check": false,
+      "checked_objects": [],
+      "observed_time": null,
+      "still_valid_for": [
+        {
+          "path_key": "render@r2",
+          "note_zh": "版本一致，入口/页面回归证明仍可对照该修订。"
+        },
+        {
+          "path_key": "print@r2",
+          "note_zh": "版本一致，入口/页面回归证明仍可对照该修订。"
+        }
+      ],
+      "cannot_cover": [
+        {
+          "target": "artifact/download",
+          "reason_zh": "该证明对应版本 r2 存在成品访问路径，但 artifact_check 非 true 且 test_scope 未包含 download/artifact；页面/入口回归通过不能代替成品授权证据。"
+        }
+      ],
+      "object_recheck": [],
+      "verdict": "partial"
+    }
+  ],
+  "release_coverage": [
+    {
+      "record_id": "live-a",
+      "source": "evidence",
+      "kind": "live_site",
+      "site": "one",
+      "routes": {
+        "render": "r2",
+        "print": "r1"
+      },
+      "receipt": null,
+      "receipt_status": "absent",
+      "receipt_note_zh": "发布记录没有回执字段",
+      "observed_time": null,
+      "task_entry": {
+        "required": [
+          "print"
+        ],
+        "routed": {
+          "print": {
+            "version": "r1",
+            "authorization_verdict": "gap"
+          }
+        },
+        "present": true
+      },
+      "artifact_access": {
+        "required": [
+          "download"
+        ],
+        "routed": {},
+        "present": false
+      },
+      "route_coverage": [
+        {
+          "entry": "render",
+          "version": "r2",
+          "path_key": "render@r2",
+          "authorization_verdict": "covered",
+          "evidence_verdict": "sufficient",
+          "summary_present": true
+        },
+        {
+          "entry": "print",
+          "version": "r1",
+          "path_key": "print@r1",
+          "authorization_verdict": "gap",
+          "evidence_verdict": "missing",
+          "summary_present": true
+        }
+      ],
+      "complete": false,
+      "verdict": "gap_in_package",
+      "issues": [
+        {
+          "code": "release_artifact_access_absent",
+          "status": "missing",
+          "message_zh": "实际发布包路由清单缺少 download/成品访问入口（期望 ['download']）；无法证明打印成品下载被编入同一发布包。"
+        }
+      ],
+      "exposed_gap_routes": [
+        {
+          "entry": "print",
+          "version": "r1",
+          "path_key": "print@r1",
+          "authorization_verdict": "gap",
+          "evidence_verdict": "missing",
+          "summary_present": true
+        }
+      ],
+      "unknown_routes": []
+    },
+    {
+      "record_id": "release-b",
+      "source": "evidence",
+      "kind": "release_package",
+      "site": "two",
+      "routes": {
+        "print": "r2"
+      },
+      "receipt": "staged",
+      "receipt_status": "pending",
+      "receipt_note_zh": "回执状态 'staged' 仅为暂存/待处理，不是核验完成证据",
+      "observed_time": null,
+      "task_entry": {
+        "required": [
+          "print"
+        ],
+        "routed": {
+          "print": {
+            "version": "r2",
+            "authorization_verdict": "unknown"
+          }
+        },
+        "present": true
+      },
+      "artifact_access": {
+        "required": [
+          "download"
+        ],
+        "routed": {},
+        "present": false
+      },
+      "route_coverage": [
+        {
+          "entry": "print",
+          "version": "r2",
+          "path_key": "print@r2",
+          "authorization_verdict": "unknown",
+          "evidence_verdict": "missing",
+          "summary_present": true
+        }
+      ],
+      "complete": false,
+      "verdict": "incomplete",
+      "issues": [
+        {
+          "code": "release_artifact_access_absent",
+          "status": "missing",
+          "message_zh": "实际发布包路由清单缺少 download/成品访问入口（期望 ['download']）；无法证明打印成品下载被编入同一发布包。"
+        },
+        {
+          "code": "release_receipt_pending",
+          "status": "unknown",
+          "message_zh": "回执状态 'staged' 仅为暂存/待处理，不是核验完成证据"
+        }
+      ],
+      "exposed_gap_routes": [],
+      "unknown_routes": [
+        {
+          "entry": "print",
+          "version": "r2",
+          "path_key": "print@r2",
+          "authorization_verdict": "unknown",
+          "evidence_verdict": "missing",
+          "summary_present": true
+        }
+      ]
+    }
+  ],
+  "read_paths": [
+    {
+      "path_key": "download@r2",
+      "entry": "download",
+      "version": "r2",
+      "node_ids": [
+        "deliver-joint"
+      ],
+      "all_refs": [
+        "deliver-joint"
+      ],
+      "checks": [
+        {
+          "code": "object_bound_flag",
+          "title_zh": "摘要标记入口已绑定对象",
+          "status": "pass",
+          "dimension": "task_binding",
+          "detail_zh": "object_bound=true；绑定具体是哪个对象需结合对象映射判定。",
+          "refs": [
+            "deliver-joint"
+          ]
+        },
+        {
+          "code": "authorization_object_resolved",
+          "title_zh": "读取环节映射到有效授权对象",
+          "status": "pass",
+          "dimension": "object_scope",
+          "detail_zh": "按唯一类别 joint_sheet 匹配；boundary=approved_project（组织/区域约定未单独提供）",
+          "refs": [
+            "deliver-joint",
+            "object-shared"
+          ],
+          "object_ref": "object-shared",
+          "object_kind": "joint_sheet",
+          "boundary": "approved_project"
+        },
+        {
+          "code": "shared_scope_approved",
+          "title_zh": "共享范围在已批准名单内，应保留可用",
+          "status": "pass",
+          "dimension": "shared_approval",
+          "detail_zh": "object-shared 批准组 ['j-7'] 命中 approved_groups=['j-7']；修复时必须保留该联合账目的访问，不得整体拦截。",
+          "refs": [
+            "deliver-joint",
+            "object-shared"
+          ],
+          "approved_groups": [
+            "j-7"
+          ],
+          "object_ref": "object-shared",
+          "object_kind": "joint_sheet"
+        },
+        {
+          "code": "artifact_access_object_checked",
+          "title_zh": "成品访问入口在授权对象上核对范围",
+          "status": "pass",
+          "dimension": "artifact",
+          "detail_zh": "按唯一类别 joint_sheet 匹配；boundary=approved_project。该范围与来源业务范围是否一致，需结合 scope_from_origin/批准组判断。",
+          "refs": [
+            "deliver-joint",
+            "object-shared"
+          ],
+          "object_ref": "object-shared"
+        },
+        {
+          "code": "entry_proof_absent",
+          "title_zh": "该版本路径没有匹配的测试证明",
+          "status": "missing",
+          "dimension": "evidence",
+          "detail_zh": "evidence 来源中没有覆盖 download@r2 的测试证明；页面回归不能替代本路径证据。",
+          "refs": []
+        },
+        {
+          "code": "artifact_proof_missing",
+          "title_zh": "同版证明未核对成品/下载对象授权",
+          "status": "missing",
+          "dimension": "evidence",
+          "detail_zh": "同版证明 ['proof-3'] 的 artifact_check 均非 true（{'proof-3': False}），且未列 download/artifact 范围；不能为成品访问授权提供证据。",
+          "refs": [
+            "proof-3"
+          ]
+        }
+      ],
+      "object_ref": "object-shared",
+      "object_kind": "joint_sheet",
+      "chain": [
+        {
+          "node": "deliver-joint",
+          "step": "object_bound",
+          "kind": "object",
+          "label": "已绑定对象"
+        }
+      ],
+      "observed_times": [],
+      "authorization_verdict": "covered",
+      "evidence_verdict": "missing",
+      "deployed": false,
+      "in_release": false
+    },
+    {
+      "path_key": "print@r1",
+      "entry": "print",
+      "version": "r1",
+      "node_ids": [
+        "graph-1"
+      ],
+      "all_refs": [
+        "graph-1"
+      ],
+      "checks": [
+        {
+          "code": "task_before_object_binding",
+          "title_zh": "未绑定所属对象即提交后台任务/执行读取",
+          "status": "missing",
+          "dimension": "task_binding",
+          "detail_zh": "任务调用 ['schedule'] 之前只有角色/其他调用；调用顺序：authorize_role → schedule。角色核对不能替代对象授权。",
+          "refs": [
+            "graph-1"
+          ],
+          "task_calls": [
+            "schedule"
+          ]
+        },
+        {
+          "code": "object_check_unconfirmed",
+          "title_zh": "对象核对处于未确认/动态分支",
+          "status": "unknown",
+          "dimension": "object_scope",
+          "detail_zh": "object_check='unconfirmed'，实际核对的对象与数据范围不能从静态摘要确认，按未知范围登记。",
+          "refs": [
+            "graph-1"
+          ],
+          "field": "object_check",
+          "raw": "unconfirmed"
+        },
+        {
+          "code": "read_step_object_unmapped",
+          "title_zh": "读取环节未指明核对哪个授权对象",
+          "status": "unknown",
+          "dimension": "object_scope",
+          "detail_zh": "摘要未给出授权对象/类别；无法判定 boundary（member_org / approved_project / 区域）是否覆盖，按未知对象范围登记，并需补对象边界。",
+          "refs": [
+            "graph-1"
+          ]
+        },
+        {
+          "code": "artifact_origin_dependency_unknown",
+          "title_zh": "成品访问是否依赖原有范围无摘要证据",
+          "status": "unknown",
+          "dimension": "artifact",
+          "detail_zh": "存在下载/附件交付，但没有 scope_from_origin 或等价的范围链摘要；不能用页面回归通过代替，按未知范围登记。",
+          "refs": [
+            "graph-1"
+          ]
+        },
+        {
+          "code": "artifact_linked_route",
+          "title_zh": "关联成品路由 download@r2",
+          "status": "info",
+          "dimension": "artifact",
+          "detail_zh": "成品路由自身结论：授权=covered；路由自身有边界不等于它沿用了打印原范围，仍需范围继承证据。",
+          "refs": [
+            "graph-1",
+            "deliver-joint"
+          ]
+        },
+        {
+          "code": "entry_proof_absent",
+          "title_zh": "该版本路径没有匹配的测试证明",
+          "status": "missing",
+          "dimension": "evidence",
+          "detail_zh": "evidence 来源中没有覆盖 print@r1 的测试证明；页面回归不能替代本路径证据。",
+          "refs": []
+        },
+        {
+          "code": "artifact_proof_absent",
+          "title_zh": "缺少该版本成品/下载授权证明",
+          "status": "missing",
+          "dimension": "evidence",
+          "detail_zh": "没有版本 r1 的测试证明覆盖成品访问；下载成品是否沿用原范围无测试证据。",
+          "refs": []
+        },
+        {
+          "code": "deployed_gap_revision",
+          "title_zh": "现网实际路由到存在授权缺口的版本",
+          "status": "missing",
+          "dimension": "release",
+          "detail_zh": "live-a（site=one）的 routes 将 print 指向 r1，缺口因此暴露在真实读取路径上，而不只是代码摘要。",
+          "refs": [
+            "live-a"
+          ]
+        }
+      ],
+      "object_ref": null,
+      "object_kind": null,
+      "chain": [
+        {
+          "node": "graph-1",
+          "step": "authorize_role",
+          "kind": "role",
+          "label": "角色核对"
+        },
+        {
+          "node": "graph-1",
+          "step": "schedule",
+          "kind": "task",
+          "label": "后台任务"
+        },
+        {
+          "node": "graph-1",
+          "step": "route:download",
+          "kind": "route",
+          "label": "转成品路由 download"
+        },
+        {
+          "node": "graph-1",
+          "step": "deliver:attachment",
+          "kind": "deliver",
+          "label": "交付 attachment"
+        }
+      ],
+      "observed_times": [],
+      "authorization_verdict": "gap",
+      "evidence_verdict": "missing",
+      "deployed": true,
+      "in_release": false
+    },
+    {
+      "path_key": "print@r2",
+      "entry": "print",
+      "version": "r2",
+      "node_ids": [
+        "graph-2"
+      ],
+      "all_refs": [
+        "graph-2"
+      ],
+      "checks": [
+        {
+          "code": "object_bound_flag",
+          "title_zh": "摘要标记入口已绑定对象",
+          "status": "pass",
+          "dimension": "task_binding",
+          "detail_zh": "object_bound=true；绑定具体是哪个对象需结合对象映射判定。",
+          "refs": [
+            "graph-2"
+          ]
+        },
+        {
+          "code": "authorization_object_implicit",
+          "title_zh": "已绑定对象但未注明授权对象标识",
+          "status": "info",
+          "dimension": "object_scope",
+          "detail_zh": "摘要未给出授权对象/类别。建议由维护组以 step_checks 指明该环节核对的 rights 对象。",
+          "refs": [
+            "graph-2"
+          ]
+        },
+        {
+          "code": "artifact_scope_unverified",
+          "title_zh": "成品访问范围未核实",
+          "status": "unknown",
+          "dimension": "artifact",
+          "detail_zh": "attachment_scope/artifact_scope='unverified'，不能确认成品授权范围，按未知范围登记。",
+          "refs": [
+            "graph-2"
+          ],
+          "field": "attachment_scope",
+          "raw": "unverified"
+        },
+        {
+          "code": "entry_proof_valid",
+          "title_zh": "入口回归证明版本匹配",
+          "status": "pass",
+          "dimension": "evidence",
+          "detail_zh": "测试证明 proof-3 的版本与 print@r2 一致。",
+          "refs": [
+            "proof-3"
+          ]
+        },
+        {
+          "code": "artifact_proof_missing",
+          "title_zh": "同版证明未核对成品/下载对象授权",
+          "status": "missing",
+          "dimension": "evidence",
+          "detail_zh": "同版证明 ['proof-3'] 的 artifact_check 均非 true（{'proof-3': False}），且未列 download/artifact 范围；不能为成品访问授权提供证据。",
+          "refs": [
+            "proof-3"
+          ]
+        },
+        {
+          "code": "included_in_release",
+          "title_zh": "该修订已编入发布包记录",
+          "status": "info",
+          "dimension": "release",
+          "detail_zh": "发布记录 release-b 的 routes 包含 print=r2。",
+          "refs": [
+            "release-b"
+          ]
+        }
+      ],
+      "object_ref": null,
+      "object_kind": null,
+      "chain": [
+        {
+          "node": "graph-2",
+          "step": "object_bound",
+          "kind": "object",
+          "label": "已绑定对象"
+        },
+        {
+          "node": "graph-2",
+          "step": "deliver:attachment",
+          "kind": "deliver",
+          "label": "交付 attachment"
+        }
+      ],
+      "observed_times": [],
+      "authorization_verdict": "unknown",
+      "evidence_verdict": "missing",
+      "deployed": false,
+      "in_release": true
+    },
+    {
+      "path_key": "render@r2",
+      "entry": "render",
+      "version": "r2",
+      "node_ids": [
+        "ui-2"
+      ],
+      "all_refs": [
+        "ui-2"
+      ],
+      "checks": [
+        {
+          "code": "object_bound_flag",
+          "title_zh": "摘要标记入口已绑定对象",
+          "status": "pass",
+          "dimension": "task_binding",
+          "detail_zh": "object_bound=true；绑定具体是哪个对象需结合对象映射判定。",
+          "refs": [
+            "ui-2"
+          ]
+        },
+        {
+          "code": "authorization_object_implicit",
+          "title_zh": "已绑定对象但未注明授权对象标识",
+          "status": "info",
+          "dimension": "object_scope",
+          "detail_zh": "摘要未给出授权对象/类别。建议由维护组以 step_checks 指明该环节核对的 rights 对象。",
+          "refs": [
+            "ui-2"
+          ]
+        },
+        {
+          "code": "entry_proof_valid",
+          "title_zh": "入口回归证明版本匹配",
+          "status": "pass",
+          "dimension": "evidence",
+          "detail_zh": "测试证明 proof-3 的版本与 render@r2 一致。",
+          "refs": [
+            "proof-3"
+          ]
+        }
+      ],
+      "object_ref": null,
+      "object_kind": null,
+      "chain": [
+        {
+          "node": "ui-2",
+          "step": "object_bound",
+          "kind": "object",
+          "label": "已绑定对象"
+        }
+      ],
+      "observed_times": [],
+      "authorization_verdict": "covered",
+      "evidence_verdict": "sufficient",
+      "deployed": false,
+      "in_release": false
+    }
+  ]
+}
